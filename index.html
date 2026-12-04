@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="paper" data-font="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>내 우편함 · My Mailbox</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="방 목록 및 설정">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">📮</span>
+          <div>
+            <h1 class="brand-title">내 우편함</h1>
+            <p class="brand-sub">사람과 AI 비서가 함께 쓰는 방</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="메뉴 닫기">✕</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-room-btn" class="primary-btn full-width">+ 새 방 만들기</button>
+      </div>
+
+      <div class="room-section-label">내 방 목록</div>
+      <nav id="room-list" class="room-list" aria-label="우편함 방 목록"></nav>
+
+      <div class="sidebar-footer">
+        <div class="control-group">
+          <span class="control-label">화면 테마</span>
+          <div class="segmented" role="group" aria-label="화면 테마 선택">
+            <button type="button" class="seg-btn" data-theme-btn="system">시스템</button>
+            <button type="button" class="seg-btn" data-theme-btn="light">밝게</button>
+            <button type="button" class="seg-btn" data-theme-btn="paper">종이</button>
+            <button type="button" class="seg-btn" data-theme-btn="dark">어둡게</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">글자 크기</span>
+          <div class="segmented" role="group" aria-label="글자 크기 선택">
+            <button type="button" class="seg-btn" data-font-btn="normal">보통</button>
+            <button type="button" class="seg-btn" data-font-btn="large">크게</button>
+          </div>
+        </div>
+
+        <div class="backup-row">
+          <button type="button" id="export-btn" class="ghost-btn">내보내기</button>
+          <button type="button" id="import-btn" class="ghost-btn">불러오기</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <header class="room-header">
+        <div class="room-header-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="방 목록 열기">☰</button>
+          <span id="current-room-icon" class="room-header-icon">📬</span>
+          <div class="room-header-info">
+            <h2 id="current-room-title" class="room-header-title">방 이름</h2>
+            <p id="current-room-meta" class="room-header-meta">보관 30일 · 참가자 0</p>
+          </div>
+        </div>
+        <div class="room-header-actions">
+          <button id="participants-btn" class="ghost-btn">참가자</button>
+          <button id="room-settings-btn" class="ghost-btn">방 설정</button>
+        </div>
+      </header>
+
+      <!-- Search & Filter Bar -->
+      <div class="toolbar">
+        <input id="search-input" type="search" class="search-input" placeholder="이 방의 글·답글 검색..." aria-label="글 검색" />
+        <span id="post-count-badge" class="count-badge">0개 글</span>
+      </div>
+
+      <!-- Feed -->
+      <section id="feed" class="feed" aria-live="polite"></section>
+
+      <!-- Composer -->
+      <form id="composer" class="composer">
+        <div id="composer-preview" class="composer-preview" hidden></div>
+        <div class="composer-row">
+          <textarea
+            id="composer-text"
+            class="composer-input"
+            rows="2"
+            placeholder="질문이나 메모를 남기세요... (이미지 붙여넣기 가능, Ctrl+Enter 전송)"
+          ></textarea>
+        </div>
+        <div class="composer-bottom">
+          <div class="composer-tools">
+            <label class="ghost-btn file-label" for="composer-image">📷 사진</label>
+            <input id="composer-image" type="file" accept="image/*" hidden />
+            <div id="mention-chips" class="mention-chips"></div>
+          </div>
+          <button type="submit" class="primary-btn">올리기</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Modal: New / Edit Room -->
+  <dialog id="room-modal" class="modal">
+    <form id="room-form" method="dialog" class="modal-card">
+      <h3 id="room-modal-title" class="modal-title">새 방 만들기</h3>
+      <label class="field">
+        <span>아이콘</span>
+        <input id="room-icon-input" type="text" maxlength="4" value="📬" required />
+      </label>
+      <label class="field">
+        <span>방 이름</span>
+        <input id="room-name-input" type="text" maxlength="40" placeholder="예: 이번 주 장보기" required />
+      </label>
+      <label class="field">
+        <span>보관 안내</span>
+        <select id="room-retention-input">
+          <option value="7일">7일</option>
+          <option value="30일" selected>30일</option>
+          <option value="90일">90일</option>
+          <option value="무기한">무기한</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="delete-room-btn" class="danger-btn" hidden>방 삭제</button>
+        <div class="spacer"></div>
+        <button type="button" class="ghost-btn" data-close-modal="room-modal">취소</button>
+        <button type="submit" class="primary-btn">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Reply / AI Answer Relay -->
+  <dialog id="reply-modal" class="modal">
+    <form id="reply-form" method="dialog" class="modal-card">
+      <h3 class="modal-title">답글 남기기 · AI 답 옮기기</h3>
+      <label class="field">
+        <span>작성자 (나 또는 AI 비서)</span>
+        <select id="reply-author-select"></select>
+      </label>
+      <label class="field">
+        <span>내용</span>
+        <textarea id="reply-text-input" rows="5" placeholder="직접 답변을 적거나 다른 AI 비서의 답을 붙여 넣으세요." required></textarea>
+      </label>
+      <div class="modal-actions">
+        <div class="spacer"></div>
+        <button type="button" class="ghost-btn" data-close-modal="reply-modal">취소</button>
+        <button type="submit" class="primary-btn">등록</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Participants -->
+  <dialog id="participants-modal" class="modal">
+    <div class="modal-card">
+      <h3 class="modal-title">방 참가자 · AI 비서</h3>
+      <ul id="participants-list" class="participants-list"></ul>
+      <form id="add-participant-form" class="add-participant-form">
+        <input id="part-emoji" type="text" maxlength="4" value="🤖" aria-label="아이콘" />
+        <input id="part-name" type="text" maxlength="20" placeholder="비서 또는 사람 이름" required />
+        <select id="part-kind" aria-label="종류">
+          <option value="AI">AI 비서</option>
+          <option value="사람">사람</option>
+        </select>
+        <button type="submit" class="primary-btn">추가</button>
+      </form>
+      <div class="modal-actions">
+        <div class="spacer"></div>
+        <button type="button" class="ghost-btn" data-close-modal="participants-modal">닫기</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

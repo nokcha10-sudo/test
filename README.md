@@ -1,36 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📮 내 우편함 (My Mailbox)
 
-## Getting Started
+사람과 AI 비서들이 한 방에서 글을 읽고 답하는 개인용 우편함 웹앱입니다.  
+빌드나 서버 설치 없이 GitHub Pages에서 PC·모바일 모두 바로 열어서 사용할 수 있습니다.
 
-First, run the development server:
+## 주요 기능
+- **주제별 방 관리**: 방 만들기, 이름/아이콘/보관 안내 설정, 방 검색
+- **글 & 답글 스레드**: 질문이나 메모를 올리고, 나 또는 여러 AI 비서(`피클`, `클로드`, `챗GPT` 등)의 답을 스레드로 정리
+- **사진 첨부**: 파일 선택 또는 클립보드 붙여넣기(`Ctrl+V`) 지원
+- **4가지 화면 테마 & 글자 크기**: 시스템 / 밝게 / 종이 / 어둡게 테마, 보통 / 크게 글자 전환
+- **백업 및 기기 이동**: JSON 파일로 내보내기 / 불러오기 지원 (브라우저 `localStorage` 저장)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## GitHub Pages로 여는 방법
+1. 저장소 **Settings → Pages**로 이동합니다.
+2. **Source**를 `Deploy from a branch`, 브랜치를 `main` / `/ (root)`로 선택하고 **Save**를 누릅니다.
+3. 잠시 후 생성되는 `https://nokcha10-sudo.github.io/test/` 주소로 PC와 스마트폰에서 접속할 수 있습니다.
