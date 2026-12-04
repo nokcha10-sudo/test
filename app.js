@@ -1,7 +1,15 @@
 (() => {
-  const STORAGE_KEY = "my_mailbox_v1";
+  const STORAGE_KEY = "my_mailbox_v2";
 
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+  const DEFAULT_ASSISTANTS = () => [
+    { id: "p-pickle", emoji: "🥒", name: "피클", kind: "AI" },
+    { id: "p-cue", emoji: "🧭", name: "Cue", kind: "AI" },
+    { id: "p-vooy", emoji: "🫧", name: "Vooy", kind: "AI" },
+    { id: "p-keyring", emoji: "🔑", name: "키링", kind: "AI" },
+    { id: "p-instinct", emoji: "⚡", name: "Instinct", kind: "AI" }
+  ];
 
   const defaultData = () => {
     const now = Date.now();
@@ -15,13 +23,9 @@
         {
           id: room1Id,
           icon: "📬",
-          name: "첫 번째 우편함",
+          name: "AI 비서 5종 우편함",
           retention: "무기한",
-          participants: [
-            { id: "p-pickle", emoji: "🥒", name: "피클", kind: "AI" },
-            { id: "p-claude", emoji: "🟠", name: "클로드", kind: "AI" },
-            { id: "p-gpt", emoji: "🟢", name: "챗GPT", kind: "AI" }
-          ],
+          participants: DEFAULT_ASSISTANTS(),
           posts: [
             {
               id: uid(),
@@ -39,15 +43,6 @@
                   kind: "AI",
                   text: "비 오는 날엔 따뜻한 차 마시면서 밀린 책 읽거나, 가까운 전시회 다녀오는 것도 좋아요!",
                   createdAt: now - 3000 * 1000
-                },
-                {
-                  id: uid(),
-                  authorId: "p-claude",
-                  author: "클로드",
-                  emoji: "🟠",
-                  kind: "AI",
-                  text: "집에서 영화 한 편 골라 보면서 따뜻한 스프 끓여 먹는 코스도 추천합니다.",
-                  createdAt: now - 2400 * 1000
                 }
               ]
             }
@@ -56,12 +51,9 @@
         {
           id: room2Id,
           icon: "💡",
-          name: "아이디어 & 메모",
+          name: "비교 질문 & 메모",
           retention: "무기한",
-          participants: [
-            { id: "p-pickle-2", emoji: "🥒", name: "피클", kind: "AI" },
-            { id: "p-gemini-2", emoji: "🔵", name: "제미나이", kind: "AI" }
-          ],
+          participants: DEFAULT_ASSISTANTS(),
           posts: []
         }
       ]
@@ -315,6 +307,7 @@
         ${post.text ? `<div class="post-body">${renderRichText(post.text)}</div>` : ""}
         ${post.image ? `<img class="post-image" src="${post.image}" alt="첨부 사진" />` : ""}
         <div class="post-actions">
+          <button type="button" class="ghost-btn" data-copy-post="${post.id}">📋 질문 복사</button>
           <button type="button" class="ghost-btn" data-reply-post="${post.id}">💬 답글 · AI 답 옮기기</button>
         </div>
         ${post.replies.length ? `<div class="replies">${repliesHtml}</div>` : ""}
@@ -323,6 +316,21 @@
       feedEl.appendChild(card);
     });
 
+    feedEl.querySelectorAll("[data-copy-post]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const room = getActiveRoom();
+        const post = room.posts.find(p => p.id === btn.dataset.copyPost);
+        if (!post || !post.text) return;
+        try {
+          await navigator.clipboard.writeText(post.text);
+          const orig = btn.textContent;
+          btn.textContent = "✓ 복사됨";
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        } catch {
+          alert("복사에 실패했습니다.");
+        }
+      });
+    });
     feedEl.querySelectorAll("[data-reply-post]").forEach(btn => {
       btn.addEventListener("click", () => openReplyModal(btn.dataset.replyPost));
     });
@@ -482,10 +490,7 @@
         icon,
         name,
         retention,
-        participants: [
-          { id: uid(), emoji: "🥒", name: "피클", kind: "AI" },
-          { id: uid(), emoji: "🟠", name: "클로드", kind: "AI" }
-        ],
+        participants: DEFAULT_ASSISTANTS().map(p => ({ ...p, id: uid() })),
         posts: []
       };
       state.rooms.unshift(newRoom);
